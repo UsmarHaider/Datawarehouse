@@ -1,0 +1,42 @@
+CustomerKey,CustomerName,City,Sector,SignedUp,RawCustomerIDs
+1,Indus Textiles Ltd,Faisalabad,Textiles,2025-09-12,CU-101 | CU-901
+2,Shahbaz Cement Co,Hyderabad,Construction,2024-04-06,CU-102
+3,Karachi Steel Mills,Karachi,Metals,2025-02-09,CU-103 | CU-902
+4,Pak Agro Exports,Multan,Agriculture,2025-05-05,CU-104 | CU-903
+5,Ravi Pharma Ltd,Lahore,Pharma,2024-02-28,CU-105
+6,Nishtar Sugar Mills,Multan,Food,2025-01-02,CU-106
+7,Bolan Marble Works,Quetta,Minerals,2025-03-09,CU-107
+8,Gulberg Garments,Lahore,Textiles,2024-09-22,CU-108
+9,Sialkot Sports Co,Sialkot,Manufacturing,2025-02-06,CU-109 | CU-904
+10,Attock Chemicals,Rawalpindi,Chemicals,2024-09-06,CU-110
+11,Makran Seafoods,Gwadar,Food,2024-07-14,CU-111
+12,Lyallpur Spinning,Faisalabad,Textiles,2024-03-14,CU-112
+13,Hunza Mineral Water,Abbottabad,Food,2025-06-07,CU-113
+14,Thar Coal Logistics,Karachi,Minerals,2025-06-07,CU-114
+15,Multan Mango Exports,Multan,Agriculture,2024-05-03,CU-115
+16,Swat Timber Traders,Peshawar,Timber,2024-08-29,CU-116
+17,Quetta Fruit Company,Quetta,Agriculture,2024-02-12,CU-117
+18,Hyderabad Glassworks,Hyderabad,Manufacturing,2025-05-25,CU-118
+19,Sukkur Rice Mills,Sukkur,Agriculture,2024-04-12,CU-119 | CU-905
+20,Gujranwala Fans Ltd,Gujranwala,Manufacturing,2024-08-11,CU-120
+21,Chenab Paper Mills,Faisalabad,Paper,2025-05-05,CU-121
+22,Peshawar Leather Co,Peshawar,Leather,2025-06-07,CU-122
+23,Clifton Electronics,Karachi,Electronics,2025-06-04,CU-123
+24,Mehran Auto Parts,Karachi,Automotive,2024-12-05,CU-124
+25,Korangi Plastics,Karachi,Chemicals,2025-03-31,CU-125
+26,Faisalabad Looms,Faisalabad,Textiles,2024-08-20,CU-126
+27,Abbottabad Herbals,Abbottabad,Pharma,2024-12-18,CU-127
+28,Rawal Packaging,Islamabad,Paper,2024-09-04,CU-128
+29,Sindh Fertilizers,Sukkur,Chemicals,2025-09-09,CU-129
+30,Zarghoon Minerals,Quetta,Minerals,2025-06-03,CU-130
+31,Lahore Tyre Company,Lahore,Automotive,2024-10-27,CU-131 | CU-906
+32,Port Qasim Bulk Handlers,Karachi,Logistics,2025-06-27,CU-132
+33,Malir Dairy Products,Karachi,Food,2024-06-30,CU-133
+34,Okara Poultry Feeds,Lahore,Food,2024-05-08,CU-134
+35,Jhelum Bricks Ltd,Rawalpindi,Construction,2024-02-28,CU-135
+36,Kohat Tobacco Co,Peshawar,Agriculture,2025-08-03,CU-136
+37,Sahiwal Textiles,Multan,Textiles,2024-12-08,CU-137
+38,Larkana Cotton Traders,Sukkur,Agriculture,2024-04-07,CU-138
+39,Nowshera Pipes Ltd,Peshawar,Metals,2025-07-11,CU-139
+40,Keamari Cold Storage,Karachi,Logistics,2025-08-27,CU-140
+-1,Unknown,Unknown,Unknown,,

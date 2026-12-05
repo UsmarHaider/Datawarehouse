@@ -1,0 +1,41 @@
+# Week 8 — the semantic layer contract.
+#
+# Two measures are written for you. Write the other two, and make
+# query_measure() read THIS file rather than hard-coding anything.
+#
+# Every key below matters. `joins: LEFT` is not a style preference — an INNER
+# join to DimRoute silently drops 14 rows and 195,150 kg. `floor` is not
+# advice; it is enforced inside the tool, and it is the reason your agent will
+# decline to name a lane.
+
+cost_per_kg:
+  sql:    SUM(FreightCostPKR) / SUM(WeightKG)
+  grain:  shipment
+  by:     [DimMode, DimRoute, DimDate, DimStatus]
+  joins:  LEFT
+  floor:  10
+  unit:   PKR per kilogram
+  owner:  Head of Freight Operations
+  target: 8.31
+  amber:  8.35
+  red:    8.40
+
+delayed_rate:
+  sql:    COUNT(StatusKey = <the Delayed key>) / COUNT(*)
+  grain:  shipment
+  joins:  LEFT
+  note:   StatusKey -1 is NOT a delay. It is an unrecognised status.
+  unit:   percent
+  owner:  Head of Freight Operations
+  target: 10.00
+  amber:  10.25
+  red:    10.90
+
+# TODO 1 — unknown_key_rate
+#   Count the rows the warehouse cannot attribute. Decide, and write down,
+#   whether a row with RouteKey = -1 AND StatusKey = -1 counts once or twice.
+#   Check the data before you decide; the answer is in there.
+
+# TODO 2 — load_reject_rate
+#   Denominator is rows EXTRACTED, not rows loaded. Week 6's ladder has the
+#   three numbers, and they still add up.

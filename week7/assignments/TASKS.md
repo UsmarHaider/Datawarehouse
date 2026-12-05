@@ -9,9 +9,9 @@ navigation on the finished star, and when an aggregate table earns its keep).
 | **L13** | Implement slowly changing dimension logic that absorbs source changes without invalidating previously published reports — **CLO3 · Competence** |
 | **L14** | Answer executive questions by navigating a dimensional model through roll-up, drill-down, slice, dice and pivot, and justify an aggregate table against its maintenance cost — **CLO1 · Courage** |
 
-**This is the last week before the midterm.** Week 8 is a pipeline and a star
-under time, and it will be built from the same four sources. Everything the
-course has taught is in this one week: Week 1's business question, Week 2's
+**Week 8 stops loading.** It hands February and March back to you already
+verified and asks whether anything is watching them. Everything the course has
+taught is in this one week: Week 1's business question, Week 2's
 mismatched files and tiers, Week 3's grain and surrogate keys, Week 4's star,
 Week 5's named transform steps, Week 6's reject-route-remove identity — and one
 idea that is new, which is that a dimension changes and a published number

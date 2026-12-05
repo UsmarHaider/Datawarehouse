@@ -34,8 +34,10 @@ every total still reconciles to the kilogram — and **883,350 kg of March's
 freight quietly changes province.** The reject log does not catch it. The
 identity does not catch it. The number the board already has is simply wrong.
 
-**This is the last week before the midterm.** Week 8 is a pipeline and a star
-under time, built from these same four sources.
+**Week 8 does not load anything.** It hands the finished warehouse back to you
+already verified and asks whether anything is watching it — a monitoring agent
+over February's and March's stars, where the accuracy ceiling is every decision
+you were marked on in the six weeks before it.
 
 No setup needed — the data is already in `assignments/data/`.
 

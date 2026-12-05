@@ -1,0 +1,5 @@
+BatchID,Stage,Rows
+BATCH-20260401,extracted into staging,1284
+BATCH-20260401,rejected to the reject log,24
+BATCH-20260401,removed as duplicates,60
+BATCH-20260401,loaded into FactShipment_March,1200

@@ -20,6 +20,7 @@ Every week is a self-contained folder: a short README, the data, and one `TASKS.
 | **5** | The ETL Process | L9 Extract, transform, load and what each stage guarantees · L10 Power Query, live | [`week5/`](week5/) |
 | **6** | Query Optimization & Data Quality | L11 Indexing, and what a query plan is telling you · L12 Data quality, deduplication and error routing | [`week6/`](week6/) |
 | **7** | Integration, History & OLAP | L13 Slowly changing dimensions · L14 OLAP navigation and aggregates | [`week7/`](week7/) |
+| **8** | Agentic BI | L15 What an agent is, and why the star schema decides its accuracy · L16 A monitoring agent over PakFreight | [`week8/`](week8/) |
 
 More weeks will be added here as the course runs.
 
@@ -51,6 +52,9 @@ open week6/assignments/data/PakFreight_W6_QualityLab_STUDENT.xlsx
 
 # Week 7 — data is already committed; open the workbook
 open week7/assignments/data/PakFreight_W7_IntegrationLab_STUDENT.xlsx
+
+# Week 8 — data is already committed; open the workbook
+open week8/assignments/data/PakFreight_W8_AgentLab_STUDENT.xlsx
 ```
 
 **Requirements:** Python 3.9+, and:
@@ -58,6 +62,8 @@ open week7/assignments/data/PakFreight_W7_IntegrationLab_STUDENT.xlsx
 ```bash
 pip install pandas openpyxl
 ```
+
+**Week 8 needs neither Power BI nor an API key.** Its lab is a Python agent over the committed CSVs — `pandas` or the standard library's `csv` is enough. A language model in the loop is worth a separate **+2** bonus and no part of the twenty, so nobody is blocked on an account.
 
 **Power BI Desktop** is needed for the hands-on tasks (Week 1 Task 5, Week 2 Task 4, Week 3 lab, Week 4 lab, Week 5 lab, Week 6 lab, Week 7 lab). It is free, and Windows-only. On macOS or Linux use Power BI Service at `app.powerbi.com`, or a lab machine — just say which you used in your submission. Week 5's lab is Power Query, which also ships inside Excel (**Data → Get Data**) if that is easier. The same is true of Week 6's and Week 7's, and all three weeks also accept a pandas pipeline for full marks. Week 7 adds a JSON source, which Power Query reads through **Data → Get Data → From JSON**.
 
@@ -70,8 +76,9 @@ pip install pandas openpyxl
 **CLO1 — Identify how a data warehouse supports organizational decision-making.** (Weeks 1–2)
 **CLO2 — Design dimensional models for analytical workloads.** (Weeks 3–4)
 **CLO3 — Build and operate the pipelines that load and maintain a warehouse.** (Week 5 onwards)
+**CLO5 — Create dashboards and KPIs for decision-making.** (Week 8)
 
-Week 7 is the integration week: it is marked against all three outcomes at once, and it is the last week before the Week 8 midterm.
+Week 7 is the integration week: it is marked against the first three outcomes at once. Week 8 turns to **CLO5** and is the first week that is not about loading anything — the warehouse is handed over already verified, and the question is whether anything is watching it.
 
 Each lecture carries a 3C character strand:
 
@@ -91,6 +98,8 @@ Each lecture carries a 3C character strand:
 | L12 | Design error-routing workflows that isolate corrupt rows without crashing the pipeline, and eliminate duplicates while keeping historical query validity | Competence |
 | L13 | Implement slowly changing dimension logic that absorbs source changes without invalidating previously published reports | Competence |
 | L14 | Answer executive questions by navigating a dimensional model through roll-up, drill-down, slice, dice and pivot, and justify an aggregate table against its maintenance cost | Courage |
+| L15 | Say what an agent is — model, tools, context, stopping condition — and explain why the grain, the surrogate keys and the Unknown member decide whether one can answer at all | Competence |
+| L16 | Build a read-only monitoring agent over a dimensional model, decompose a KPI move so the explanation reconciles exactly, and recognise an answer whose arithmetic is right and whose conclusion is not | Courage |
 
 ---
 
@@ -287,3 +296,89 @@ The teacher key, the generator, the file-level verifier and the in-class quick
 check are **not** in this repository. `.gitignore` blocks `*TEACHER*`, `*_KEY*`
 and `*ANSWER*` from ever being committed here.
 
+---
+
+## Week 8 — Agentic BI
+
+The warehouse works. **Nobody is watching it.**
+
+The PakFreight report pack has been live since Week 7 — fourteen pages, forty
+users, filterable, refreshed nightly, correct. In March it was opened twice,
+both times to screenshot a chart for somebody else's deck. Cost per kilogram
+moved from **8.3090 to 8.3820** in that month and nobody said a word, because a
+dashboard answers questions somebody already thought to ask, and only when
+somebody looks.
+
+The week's spine is **pull versus push**. Students build a read-only monitoring
+agent — four tools, a loop, a stopping condition — over February's and March's
+already-verified stars. Nothing is loaded this week; the accuracy ceiling is
+the model they were marked on in Weeks 3 to 7.
+
+### The one number the week is built around
+
+**+0.0730 PKR per kilogram.** The move is tiny and the signs are the lesson:
+
+| Mode | Share of kg | PKR per kg | Rate change |
+|---|---|---|---|
+| Rail | 51.0% → 51.0% | 8.7553 → 9.4187 | **+0.6634** |
+| Marine | 35.7% → 24.8% | 7.8354 → 7.5337 | −0.3017 |
+| Road | 13.3% → 24.2% | 7.8674 → 7.0659 | −0.8014 |
+
+**Two of the three modes got cheaper and the total still rose.** Decomposed
+properly: rate effect **+0.1243**, mix effect **−0.0513**, summing exactly to
+the observed **+0.0730**. Rates drove it — Rail's, since it is half the tonnage
+— and freight moving onto cheaper road partly masked it.
+
+### What is new, and why it is harder
+
+Every week before this one could be marked by checking a number. Two of this
+week's wrong answers **are not wrong numbers**: they reconcile exactly, they
+pass every assertion a student can write, and they are still not explanations.
+
+| | What a confident agent says | Why it does not stand |
+|---|---|---|
+| 1 | *"Road drove the rise, contributing +0.6645/kg"* | Road got **0.8014/kg cheaper**. It contributes only because its share of tonnage rose 10.9 points. `share × rate` fuses two causes into one column |
+| 2 | *"Lahore → Gujranwala rose +3.2175/kg"* | Off **one** February shipment. 13 of 20 February lanes carry exactly one. No lane clears a 10-shipment floor in both months, so lane-level attribution is **not supportable** |
+
+So this is the first week in the course where **declining to make a claim earns
+a full band**, and making it earns none of it. The volume floor is enforced
+inside `query_measure()`, where the agent cannot reach it — in the
+instructions it would be a request a model reasoning hard about a question
+talks itself past.
+
+### The four defects that flip a verdict
+
+Each is planted at an exact count and changes a **colour**, not just a figure.
+
+| Mistake | Correct | Reported | Verdict |
+|---|---|---|---|
+| Credit notes dropped as if they were faults | 8.3820 | **8.4142** | AMBER → RED |
+| Unknown-status rows counted as Delayed | 10.4167% | **11.0000%** | AMBER → RED |
+| Only route unknowns reported, statuses forgotten | 1.7500% | **1.1667%** | RED → AMBER |
+| Duplicates counted as rejects | 1.8692% | **6.5421%** | GREEN → RED |
+
+### The ceiling
+
+**14** rows carry no resolvable lane — **195,150 kg**, PKR 1,649,500 — and **7**
+carry no recognised status, with **zero overlap** between the two. Which is why
+*"21 rows could not be attributed to a lane"* is wrong, and saying so precisely
+is worth marks. Three rows are **credit notes**, not faults; dropping them is
+the first defect above.
+
+### The lab
+
+Four files handed in: `agent.py` (the registry, the loop, the stopping
+condition), `kpi_scorecard.csv`, `agent_log.md` written as the loop runs, and
+`exception_report.md` naming the breach, the cause with its arithmetic, and the
+kilograms it could not place. **20 marks** in four bands of five, plus **12** on
+the paper quick check, with a **+2** model bonus reported in its own column and
+never added to the twenty.
+
+### Teacher material
+
+The generator, the deck, the teacher key, the file-level verifier and the
+quick-check answers are **not** in this repository. `.gitignore` blocks
+`*TEACHER*`, `*_KEY*` and `*ANSWER*` from ever being committed here. The four
+planted defects are recoverable from the expected-results tables in
+[`week8/README.md`](week8/README.md), which is why those tables give
+confirmations rather than mechanisms.
