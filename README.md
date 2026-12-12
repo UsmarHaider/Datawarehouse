@@ -21,6 +21,7 @@ Every week is a self-contained folder: a short README, the data, and one `TASKS.
 | **6** | Query Optimization & Data Quality | L11 Indexing, and what a query plan is telling you · L12 Data quality, deduplication and error routing | [`week6/`](week6/) |
 | **7** | Integration, History & OLAP | L13 Slowly changing dimensions · L14 OLAP navigation and aggregates | [`week7/`](week7/) |
 | **8** | Agentic BI | L15 What an agent is, and why the star schema decides its accuracy · L16 A monitoring agent over PakFreight | [`week8/`](week8/) |
+| **9** | Ask the Warehouse | L17 The semantic layer as a contract a model can be held to · L18 Four calls, twenty-four questions, and the twelve that have no answer | [`week9/`](week9/) |
 
 More weeks will be added here as the course runs.
 
@@ -55,6 +56,10 @@ open week7/assignments/data/PakFreight_W7_IntegrationLab_STUDENT.xlsx
 
 # Week 8 — data is already committed; open the workbook
 open week8/assignments/data/PakFreight_W8_AgentLab_STUDENT.xlsx
+
+# Week 9 — data is already committed; install two packages and open the workbook
+pip install -r week9/assignments/starter/requirements.txt
+open week9/assignments/data/PakFreight_W9_AskLab_STUDENT.xlsx
 ```
 
 **Requirements:** Python 3.9+, and:
@@ -62,6 +67,13 @@ open week8/assignments/data/PakFreight_W8_AgentLab_STUDENT.xlsx
 ```bash
 pip install pandas openpyxl
 ```
+
+**Week 9 needs a language model, and nothing else.** Its lab is a Python
+system over the committed CSVs — `pyyaml` for the contract, `anthropic` if
+that is your provider, and no pandas anywhere. A real model is required for
+the twenty marks; `--provider mock` exists so nothing blocks you while you
+build, and `ollama` runs a small model on your own laptop, free and offline,
+which is enough for every mark in the lab.
 
 **Week 8 needs neither Power BI nor an API key.** Its lab is a Python agent over the committed CSVs — `pandas` or the standard library's `csv` is enough. A language model in the loop is worth a separate **+2** bonus and no part of the twenty, so nobody is blocked on an account.
 
@@ -76,9 +88,10 @@ pip install pandas openpyxl
 **CLO1 — Identify how a data warehouse supports organizational decision-making.** (Weeks 1–2)
 **CLO2 — Design dimensional models for analytical workloads.** (Weeks 3–4)
 **CLO3 — Build and operate the pipelines that load and maintain a warehouse.** (Week 5 onwards)
-**CLO5 — Create dashboards and KPIs for decision-making.** (Week 8)
+**CLO4 — Design analytical interfaces and tell a defensible story with data.** (Week 9 onwards)
+**CLO5 — Create dashboards and KPIs for decision-making.** (Weeks 8-9)
 
-Week 7 is the integration week: it is marked against the first three outcomes at once. Week 8 turns to **CLO5** and is the first week that is not about loading anything — the warehouse is handed over already verified, and the question is whether anything is watching it.
+Week 7 is the integration week: it is marked against the first three outcomes at once. Week 8 turns to **CLO5** and is the first week that is not about loading anything — the warehouse is handed over already verified, and the question is whether anything is watching it. Week 9 is the first week where the question is not the instructor's either: it arrives in English, from outside, and twelve of the twenty-four do not have an answer.
 
 Each lecture carries a 3C character strand:
 
@@ -100,6 +113,8 @@ Each lecture carries a 3C character strand:
 | L14 | Answer executive questions by navigating a dimensional model through roll-up, drill-down, slice, dice and pivot, and justify an aggregate table against its maintenance cost | Courage |
 | L15 | Say what an agent is — model, tools, context, stopping condition — and explain why the grain, the surrogate keys and the Unknown member decide whether one can answer at all | Competence |
 | L16 | Build a read-only monitoring agent over a dimensional model, decompose a KPI move so the explanation reconciles exactly, and recognise an answer whose arithmetic is right and whose conclusion is not | Courage |
+| L17 | Specify a measure contract and a plan contract precisely enough that a language model's output can be mechanically rejected, and explain why a constrained output guarantees a reply's shape and nothing about its meaning | Competence |
+| L18 | Build a multi-call question-answering system over a dimensional model, measure it against a gold set across prompt variants and repeated runs, and distinguish a refusal from a failure in both the code and the report | Courage |
 
 ---
 
@@ -382,3 +397,138 @@ quick-check answers are **not** in this repository. `.gitignore` blocks
 planted defects are recoverable from the expected-results tables in
 [`week8/README.md`](week8/README.md), which is why those tables give
 confirmations rather than mechanisms.
+
+---
+
+## Week 9 — Ask the Warehouse
+
+**CLO4 + CLO5.** The warehouse is watched. **Now somebody is typing at it.**
+
+Week 8's agent has been emailing its exception report every morning for four
+weeks, and the Head of Freight Operations reads it — which is four weeks
+longer than anybody read the dashboard. He has also started replying to it:
+*is this just Rail? which customers? was it like this in February?* Each reply
+costs an analyst half a day.
+
+So Week 9 builds `askdw`: a **four-call pipeline** over February's and March's
+verified stars. Call 1 classifies the question. Call 2 writes a query plan as
+JSON against a contract — never SQL. The student's own code validates that
+plan, and calls once more with the violations in the prompt if it is wrong.
+The engine then executes it, and no model touches a number. Call 3 writes the
+answer card. Call 4 is a second model asked whether the table carries every
+claim the card makes.
+
+| Task | Topic | Band |
+|---|---|---|
+| 1 | The four calls, and the one thing between them that is not a call | The pipeline · 5 |
+| 2 | **The three validator rules nobody told you about** | The contract · 5 |
+| 3 | Four planner prompts, measured against each other on the same 24 questions | The prompts · 5 |
+| 4 | **The sentence the table does not carry** | The honesty · 5 |
+| 5 | `eval_report.md` — seven metrics, three runs, the ablation and the bill | reported inside the four |
+
+### The gold set
+
+Twenty-four questions, six classes, four each — and the expected answer for
+every one is committed, on purpose.
+
+| Class | Correct output |
+|---|---|
+| `answerable` | a number |
+| `answerable_as_of` | a number, **and a date in the plan** |
+| `ambiguous` | a clarifying question, not a number |
+| `unsupportable` | a refusal: `BELOW_VOLUME_FLOOR`, `NO_OVERLAP` |
+| `out_of_grain` | a refusal: `OUT_OF_GRAIN` |
+| `no_such_attribute` | a refusal: `NO_SUCH_ATTRIBUTE` |
+
+**Eight produce a number. Four produce a clarifying question. Twelve produce a
+refusal.** Students are not being tested on whether they can find the figures;
+they have had the files for weeks. They are being tested on whether a system
+they built can reach them from a sentence, and can tell them which questions
+it must not answer.
+
+### The one number the week is built around
+
+`dims/DimCustomer.csv` arrives as **47 rows: one per version**, with a durable
+`CustomerKey` and `ValidFrom` / `ValidTo` / `IsCurrent` — Week 7's registry
+with Week 7's six April changes applied. Three of those six customers moved
+head office across a provincial border, so *"how many kilograms by customer
+province in March"* now has two correct answers:
+
+| Customer province | As of 2026-03-31 | Current versions | Difference |
+|---|---|---|---|
+| Balochistan | 1,863,700 | 1,863,700 | — |
+| Islamabad ICT | 340,650 | 609,150 | **+268,500** |
+| Khyber Pakhtunkhwa | 2,162,900 | 1,832,450 | **−330,450** |
+| Punjab | **7,566,850** | **7,344,400** | **−222,450** |
+| Sindh | 5,607,950 | 5,892,350 | **+284,400** |
+| **Total** | **17,542,050** | **17,542,050** | **0** |
+
+**883,350 kg change province and the total is right to the kilogram either
+way.** In Week 7 that mistake took a deliberate act — somebody had to
+overwrite a dimension. Here it takes **one missing field in a JSON object
+produced by a model that had no way of knowing the field mattered.**
+
+### The two answers that are worse than a wrong number
+
+| Question | Expected | With no `as_of` |
+|---|---|---|
+| *How much did the Electronics sector ship in March?* | **412,400 kg on 28 rows** | **no rows** — re-classified 2026-04-05 |
+| *What was Keamari Cold Storage's freight cost in March?* | **PKR 4,469,500 on 33 rows** | **no rows** — renamed 2026-04-15 |
+
+An empty result is not a zero, and "no rows matched" is not "we shipped
+nothing". Nothing is broken in either case: the warehouse is right, the join
+is right, the plan is schema-valid and the total reconciles.
+
+### What is new, and why it is harder
+
+**A structured output guarantees a shape, not a meaning.** The reply comes
+back schema-valid every time, and four of this week's wrong answers are
+schema-valid plans answering a different question than the one asked.
+
+**Where a rule lives decides whether it is a rule.** Week 8 put the volume
+floor in the tool rather than in the prompt. Week 9 runs the same argument one
+level up and asks students to **measure** the difference in percentage points,
+on the same twenty-four questions, across four prompt variants and three runs.
+
+**You cannot say that it works.** There is no temperature to set, so the week
+is marked on an evaluation report rather than a passing test — seven metrics,
+with refusals and failures counted as two different numbers.
+
+**A second model is a filter, not a proof.** Three narrations are committed,
+written from one correct table; two are not supported by it. A critique call
+usually catches the one that contradicts the table and misses the one whose
+only false clause is about cause. Writing down why is worth more than any
+metric in the report.
+
+### Expected results
+
+Every figure was derived from the committed files and asserted before the
+brief was written — once from the published CSVs, and again by running the
+eight gold plans through the same `engine.py` the students are given.
+
+| Check | Expected |
+|---|---|
+| Cost per kg, `SUM` over `SUM` — Feb / Mar | **8.3090** / **8.3820** |
+| …as the mean of each row's ratio, March | **7.7456** |
+| `DimCustomer` rows / current / superseded | **47** / **41** / **6** |
+| Kilograms that change province without an `as_of` | **883,350** · net shown **552,900** |
+| No resolvable lane / no recognised status / overlap | **14** · **7** · **0** |
+| February rows with a customer | **0** |
+| Lanes clearing a floor of 10 in both months | **0** |
+| Delayed rate, over rows / over kilograms | **10.4167%** / **9.8181%** |
+
+### Teacher material
+
+The generators, the reference validator, the gold-plan prover, the file-level
+verifier, the teacher-key workbook and the quick-check answers are **not** in
+this repository. `.gitignore` blocks `*TEACHER*`, `*_KEY*` and `*ANSWER*`. The
+three missing validator rules are recoverable from the expected-results tables
+in [`week9/README.md`](week9/README.md), which is why those tables give
+confirmations rather than mechanisms.
+
+---
+
+A warehouse that can be queried in English is not a warehouse that has become
+easier to get right. It is a warehouse whose mistakes now arrive in **fluent
+prose, with the arithmetic checked** — and the only thing standing between
+that and a board paper is a contract somebody wrote down, in code, on purpose.

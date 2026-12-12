@@ -1,0 +1,6 @@
+# Week 9. Two packages, and only one of them is about the model.
+pyyaml>=6.0            # measures.yaml, the semantic layer contract
+anthropic>=1.0         # only needed for --provider anthropic
+
+# Not needed: pandas (the engine uses the standard library's csv on purpose,
+# so that nothing about this week depends on a wheel building on a lab machine).

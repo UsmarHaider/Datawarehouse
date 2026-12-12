@@ -1,0 +1,292 @@
+{
+  "warehouse": "PakFreight",
+  "today": "2026-05-04",
+  "loaded_periods": [
+    "2026-02",
+    "2026-03"
+  ],
+  "calendar_covered": {
+    "from": "2026-01-01",
+    "to": "2026-03-31"
+  },
+  "fact": {
+    "name": "FactShipment",
+    "grain": "one row per shipment",
+    "row_counts": {
+      "2026-02": 34,
+      "2026-03": 1200
+    },
+    "numeric_columns": [
+      {
+        "name": "WeightKG",
+        "type": "integer"
+      },
+      {
+        "name": "FreightCostPKR",
+        "type": "integer",
+        "note": "may be negative; a negative value is a credit note"
+      }
+    ],
+    "degenerate_columns": [
+      {
+        "name": "ShipmentID",
+        "type": "text"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "DateKey",
+        "references": "DimDate.DateKey"
+      },
+      {
+        "column": "OriginCityKey",
+        "references": "DimCity.CityKey"
+      },
+      {
+        "column": "DestCityKey",
+        "references": "DimCity.CityKey"
+      },
+      {
+        "column": "RouteKey",
+        "references": "DimRoute.RouteKey"
+      },
+      {
+        "column": "ModeKey",
+        "references": "DimMode.ModeKey"
+      },
+      {
+        "column": "StatusKey",
+        "references": "DimStatus.StatusKey"
+      },
+      {
+        "column": "CustomerKey",
+        "references": "DimCustomer.CustomerKey"
+      }
+    ]
+  },
+  "unknown_member": -1,
+  "join_rule": "LEFT",
+  "dimensions": [
+    {
+      "name": "DimMode",
+      "key": "ModeKey",
+      "members": 4,
+      "history": "none",
+      "attributes": [
+        "ModeName",
+        "Carrier",
+        "TonnageClass",
+        "CostProfile",
+        "IsContainerised"
+      ],
+      "sample_values": {
+        "ModeName": [
+          "Marine",
+          "Rail",
+          "Road",
+          "Unknown"
+        ],
+        "IsContainerised": [
+          "No",
+          "Partial",
+          "Unknown",
+          "Yes"
+        ]
+      }
+    },
+    {
+      "name": "DimStatus",
+      "key": "StatusKey",
+      "members": 4,
+      "history": "none",
+      "attributes": [
+        "StatusName",
+        "IsClosed",
+        "IsException",
+        "DisplayOrder"
+      ],
+      "sample_values": {
+        "StatusName": [
+          "Delayed",
+          "Delivered",
+          "In Transit",
+          "Unknown"
+        ]
+      }
+    },
+    {
+      "name": "DimCity",
+      "key": "CityKey",
+      "members": 15,
+      "history": "none",
+      "attributes": [
+        "CityName",
+        "Province",
+        "Region",
+        "IsPortCity",
+        "FacilityType",
+        "RawAliases"
+      ],
+      "sample_values": {
+        "Province": [
+          "Balochistan",
+          "Islamabad ICT",
+          "Khyber Pakhtunkhwa",
+          "Punjab",
+          "Sindh",
+          "Unknown"
+        ]
+      }
+    },
+    {
+      "name": "DimRoute",
+      "key": "RouteKey",
+      "members": 21,
+      "history": "none",
+      "attributes": [
+        "OriginCityKey",
+        "DestCityKey",
+        "RouteName",
+        "Corridor",
+        "DistanceBand"
+      ],
+      "sample_values": {
+        "DistanceBand": [
+          "1,000-1,500 km",
+          "500-1,000 km",
+          "Unknown",
+          "over 1,500 km",
+          "under 500 km"
+        ]
+      }
+    },
+    {
+      "name": "DimDate",
+      "key": "DateKey",
+      "members": 90,
+      "history": "none",
+      "attributes": [
+        "FullDate",
+        "Year",
+        "Quarter",
+        "MonthNumber",
+        "MonthName",
+        "DayOfMonth",
+        "DayOfWeek",
+        "DayName",
+        "IsWeekend",
+        "IsHoliday"
+      ]
+    },
+    {
+      "name": "DimCustomer",
+      "key": "CustomerKey",
+      "members": 47,
+      "history": "effective-dated versions",
+      "durable_key": true,
+      "versions": {
+        "rows": 47,
+        "current": 41,
+        "superseded": 6
+      },
+      "version_columns": [
+        "ValidFrom",
+        "ValidTo",
+        "IsCurrent",
+        "Version"
+      ],
+      "attributes": [
+        "CustomerID",
+        "CustomerName",
+        "HQCity",
+        "HQProvince",
+        "Sector",
+        "SignedUp",
+        "RawAliases"
+      ],
+      "sample_values": {
+        "HQProvince": [
+          "Balochistan",
+          "Islamabad ICT",
+          "Khyber Pakhtunkhwa",
+          "Punjab",
+          "Sindh",
+          "Unknown"
+        ],
+        "Sector": [
+          "Agriculture",
+          "Automotive",
+          "Chemicals",
+          "Construction",
+          "Electronics",
+          "Food",
+          "Leather",
+          "Logistics",
+          "Manufacturing",
+          "Marine Services",
+          "Metals",
+          "Minerals",
+          "Paper",
+          "Pharma",
+          "Retail",
+          "Textiles",
+          "Timber",
+          "Unknown"
+        ]
+      },
+      "note": "CustomerKey is durable: one key per customer, unchanged when an attribute changes. The descriptive columns are versioned instead, so a row matches a fact row only for the dates between ValidFrom and ValidTo."
+    }
+  ],
+  "measures": [
+    {
+      "name": "cost_per_kg",
+      "expr": "SUM(FreightCostPKR) / SUM(WeightKG)",
+      "kind": "ratio",
+      "unit": "PKR per kilogram",
+      "grain": "shipment",
+      "groupable_by": [
+        "DimMode",
+        "DimRoute",
+        "DimStatus",
+        "DimDate",
+        "DimCity",
+        "DimCustomer"
+      ]
+    },
+    {
+      "name": "total_cost",
+      "expr": "SUM(FreightCostPKR)",
+      "kind": "additive",
+      "unit": "PKR",
+      "grain": "shipment",
+      "groupable_by": [
+        "DimMode",
+        "DimRoute",
+        "DimStatus",
+        "DimDate",
+        "DimCity",
+        "DimCustomer"
+      ]
+    },
+    {
+      "name": "total_kg",
+      "expr": "SUM(WeightKG)",
+      "kind": "additive",
+      "unit": "kilograms",
+      "grain": "shipment",
+      "groupable_by": [
+        "DimMode",
+        "DimRoute",
+        "DimStatus",
+        "DimDate",
+        "DimCity",
+        "DimCustomer"
+      ]
+    }
+  ],
+  "measures_not_yet_defined": [
+    "shipment_count",
+    "delayed_rate",
+    "unknown_key_rate"
+  ]
+}

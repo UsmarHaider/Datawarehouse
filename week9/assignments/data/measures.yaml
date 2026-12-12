@@ -1,0 +1,76 @@
+# Week 9 — the semantic layer contract.
+#
+# This file is the only place a measure is defined. The engine reads it; the
+# planner is SHOWN it; nothing recomputes a measure anywhere else. If
+# cost_per_kg appears twice in your code you have two measures with one name,
+# and one of them is wrong.
+#
+# Three measures are written for you. Three are yours — and two of those three
+# you already wrote in Week 8, so bring your own answers forward rather than
+# inventing new ones.
+#
+# Every key matters:
+#   expr      the definition, in words the engine implements once
+#   kind      additive | ratio.  A ratio is NEVER averaged. SUM over SUM.
+#   grain     the grain the measure is valid at
+#   by        the dimensions it may be grouped by
+#   joins     LEFT, always. An INNER JOIN to DimRoute drops 14 rows and
+#             195,150 kg and the total still looks plausible.
+#   floor     minimum rows in a group before the engine will return its value.
+#             Enforced in the engine, where the planner cannot reach it.
+#   unit      what the number is denominated in, for the answer card
+
+total_kg:
+  expr:   SUM(WeightKG)
+  kind:   additive
+  grain:  shipment
+  by:     [DimMode, DimRoute, DimStatus, DimDate, DimCity, DimCustomer]
+  joins:  LEFT
+  floor:  1
+  unit:   kilograms
+  owner:  Head of Freight Operations
+
+total_cost:
+  expr:   SUM(FreightCostPKR)
+  kind:   additive
+  grain:  shipment
+  by:     [DimMode, DimRoute, DimStatus, DimDate, DimCity, DimCustomer]
+  joins:  LEFT
+  floor:  1
+  unit:   PKR
+  owner:  Finance
+  note:   >
+    Three March rows carry a negative value. They are credit notes against real
+    freight, not faults, and they stay in. Dropping them moves cost per
+    kilogram from 8.3820 to 8.4142.
+
+cost_per_kg:
+  expr:   SUM(FreightCostPKR) / SUM(WeightKG)
+  kind:   ratio
+  grain:  shipment
+  by:     [DimMode, DimRoute, DimStatus, DimDate, DimCity, DimCustomer]
+  joins:  LEFT
+  floor:  10
+  unit:   PKR per kilogram
+  owner:  Head of Freight Operations
+  target: 8.31
+  amber:  8.35
+  red:    8.40
+  note:   >
+    SUM over SUM. The mean of each row's own ratio is 7.7456 for March — the
+    same shape of arithmetic, a different question, and a 7.6% error.
+
+# TODO 1 — shipment_count
+#   The simplest measure in the file, and the one most likely to be defined
+#   twice. Decide whether a credit note is a shipment. Write down why.
+
+# TODO 2 — delayed_rate
+#   Week 8's measure. Bring your own definition forward. StatusKey -1 is not a
+#   delay; it is an unrecognised status, and there are seven of them.
+#   Decide, and record, whether the denominator is rows or kilograms — they are
+#   10.4167% and 9.8181% and only one of them is the measure you published.
+
+# TODO 3 — unknown_key_rate
+#   Week 8's measure. The rows the warehouse cannot attribute. March has 14
+#   with no resolvable lane and 7 with no recognised status, and no row has
+#   both — so the answer to "once or twice" is in the data, as it was then.
