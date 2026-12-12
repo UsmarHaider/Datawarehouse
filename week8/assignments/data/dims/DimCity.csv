@@ -1,4 +1,4 @@
-CityKey,CityName,Province,CityType,IsPort
+CityKey,CityName,Province,Region,IsPortCity,FacilityType,RawAliases
 1,Karachi,Sindh,South,Yes,Sea Port + Rail Hub,Karachi Port | Port Qasim | Karachi Cantt | Pipri Marshalling Yard | Karachi
 2,Gwadar,Balochistan,South,Yes,Sea Port,Gwadar Port
 3,Lahore,Punjab,North,No,Dry Port,Lahore Dry Port | Lahore

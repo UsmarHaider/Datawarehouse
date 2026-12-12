@@ -1,4 +1,4 @@
-StatusKey,StatusName
+StatusKey,StatusName,IsClosed,IsException,DisplayOrder
 1,Delivered,Yes,No,1
 2,In Transit,No,No,2
 3,Delayed,No,Yes,3

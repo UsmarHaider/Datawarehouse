@@ -1,4 +1,4 @@
-RouteKey,OriginCity,DestinationCity,RouteName,Corridor
+RouteKey,OriginCityKey,DestCityKey,RouteName,Corridor,DistanceBand
 1,1,3,Karachi -> Lahore,North-South Trunk,"1,000-1,500 km"
 2,1,7,Karachi -> Faisalabad,North-South Trunk,"1,000-1,500 km"
 3,2,6,Gwadar -> Quetta,Makran-Balochistan,"500-1,000 km"
